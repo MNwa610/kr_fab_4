@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  nginx-balancer:
+    build: ./nginx
+    container_name: nginx-balancer
+    ports:
+      - "80:80"
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  backend1:
+    build: ./backend
+    container_name: backend1
+    environment:
+      - PORT=3000
+      - SERVER_ID=backend-1
+      - REDIS_URL=redis://redis:6379
+      - JWT_ACCESS_SECRET=your-access-secret-key-12345
+      - JWT_REFRESH_SECRET=your-refresh-secret-key-67890
+      - NODE_ENV=production
+    depends_on:
+      - redis
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  backend2:
+    build: ./backend
+    container_name: backend2
+    environment:
+      - PORT=3000
+      - SERVER_ID=backend-2
+      - REDIS_URL=redis://redis:6379
+      - JWT_ACCESS_SECRET=your-access-secret-key-12345
+      - JWT_REFRESH_SECRET=your-refresh-secret-key-67890
+      - NODE_ENV=production
+    depends_on:
+      - redis
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  backend3:
+    build: ./backend
+    container_name: backend3
+    environment:
+      - PORT=3000
+      - SERVER_ID=backend-3
+      - REDIS_URL=redis://redis:6379
+      - JWT_ACCESS_SECRET=your-access-secret-key-12345
+      - JWT_REFRESH_SECRET=your-refresh-secret-key-67890
+      - NODE_ENV=production
+    depends_on:
+      - redis
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+    networks:
+      - app-network
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: frontend-app
+    ports:
+      - "3000:80"
+    depends_on:
+      - nginx-balancer
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  redis_data:
